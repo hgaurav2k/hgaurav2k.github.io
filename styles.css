@@ -116,6 +116,15 @@ h2 {
     line-height: 1.45;
 }
 
+.publication-venue {
+    margin-bottom: 1px;
+    color: #746b60;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
 .publication-links,
 .scholar-link {
     margin-bottom: 0;
