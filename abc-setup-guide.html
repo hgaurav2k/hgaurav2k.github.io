@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly · ABC Docs</title>
+<meta name="description" content="Step-by-step hardware assembly guide for the ABC bimanual YAM robot workstation: mount, robot, wrist camera and gripper, wiring, and cage.">
+<style>
+  :root{
+    --ink:#27262b; --muted:#5c5962; --line:#eeebee; --bg:#ffffff; --side:#f5f6fa;
+    --link:#b5371a; --underline:#e9d4cc; --accent:#d64518; --navhi:#f1e3dc;
+    --todo-bg:#fff3cd; --todo-ink:#7a4b00; --code-bg:#f5f6fa; --sidebar-w:264px; --content-w:50rem;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--bg)}
+  a{color:var(--link); text-decoration:underline; text-decoration-color:var(--underline); text-underline-offset:3px; text-decoration-thickness:1.5px}
+  a:hover{text-decoration-color:var(--link)}
+  a.ext::after{content:" \2197"; font-size:.8em; color:var(--muted)}
+  code{font:.875em SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; background:var(--code-bg); border:1px solid var(--line); padding:.1em .4em; border-radius:4px}
+
+  /* ---------- frame ---------- */
+  .site{display:flex; min-height:100vh}
+  .side{width:var(--sidebar-w); flex:0 0 var(--sidebar-w); background:var(--side); border-right:1px solid var(--line);
+        position:sticky; top:0; height:100vh; overflow-y:auto; display:flex; flex-direction:column}
+  .side-head{padding:16px 20px; border-bottom:1px solid var(--line); font-size:18px; font-weight:600}
+  .side-head a{color:var(--ink); text-decoration:none}
+  .side nav{padding:12px 0 20px}
+  .side ul{list-style:none; margin:0; padding:0}
+  .side li{margin:0}
+  .side a.nl{display:block; padding:6px 20px; font-size:14px; color:var(--ink); text-decoration:none; line-height:1.4}
+  .side a.nl:hover{background:linear-gradient(-90deg,var(--navhi) 0%,rgba(241,227,220,.8) 80%,rgba(241,227,220,0) 100%)}
+  .side a.nl.active{font-weight:600; color:var(--link); background:linear-gradient(-90deg,var(--navhi) 0%,rgba(241,227,220,.8) 80%,rgba(241,227,220,0) 100%)}
+  .side ul ul a.nl{padding-left:40px; font-size:14px}
+  .side ul ul ul a.nl{padding-left:56px; font-size:13.5px}
+  .side .soon{display:block; padding:6px 20px; font-size:14px; color:#a09da5; line-height:1.4}
+  .side .soon small{font-size:11px; letter-spacing:.04em; text-transform:uppercase; margin-left:.4em}
+  .side-foot{margin-top:auto; padding:14px 20px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted)}
+
+  .page{flex:1 1 auto; min-width:0}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:0 32px; height:52px; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted)}
+  .topbar a{color:var(--muted)}
+  .crumbs{margin:22px 0 0; font-size:14px; color:var(--muted)}
+  .crumbs span{margin:0 .4em; color:#b9b5bf}
+  .content{max-width:var(--content-w); padding:0 32px 80px}
+
+  /* ---------- type scale (Just-the-Docs) ---------- */
+  h1{font-size:2.25rem; font-weight:300; line-height:1.25; margin:.6em 0 .5em; letter-spacing:-.01em}
+  h2{font-size:1.5rem; font-weight:500; line-height:1.25; margin:2.2em 0 .7em; position:relative}
+  h3{font-size:1.125rem; font-weight:500; line-height:1.3; margin:1.6em 0 .6em; position:relative}
+  h4{font-size:.875rem; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:1.6em 0 .5em}
+  p{margin:0 0 1em}
+  ul,ol{padding-left:1.5em; margin:0 0 1em}
+  li{margin:.25em 0}
+  li>ul,li>ol{margin:.25em 0 0}
+  h2 .anchor,h3 .anchor{position:absolute; left:-1.1em; color:#b9b5bf; text-decoration:none; opacity:0; font-weight:400}
+  h2:hover .anchor,h3:hover .anchor,.anchor:focus{opacity:1}
+  .lede{color:var(--muted); font-size:1.0625rem}
+
+  /* ---------- page TOC ---------- */
+  .toc{margin:0 0 1.5em; padding:14px 18px; border:1px solid var(--line); border-radius:6px; background:var(--side)}
+  .toc h4{margin:0 0 .5em}
+  .toc ol{margin:0}
+  .toc ol ol{margin-top:.15em}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+
+  /* ---------- blocks ---------- */
+  .important{margin:0 0 1em; padding:10px 14px; border-left:4px solid var(--accent); background:#fff7f4; border-radius:0 4px 4px 0}
+  .important b{color:var(--accent)}
+  mark.todo{background:var(--todo-bg); color:var(--todo-ink); padding:.05em .35em; border-radius:4px; font-weight:600}
+  mark.todo::before{content:"TODO: "; font-size:.8em; letter-spacing:.04em}
+  figure{margin:1.2em 0 1.6em}
+  figure img{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff}
+  figcaption{margin-top:.5em; font-size:.875rem; color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  figcaption .anchor{color:#b9b5bf; text-decoration:none; margin-left:.4em; opacity:0}
+  figure:hover figcaption .anchor{opacity:1}
+  .row{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin:1em 0 1.4em}
+  .row figure{margin:0; display:flex; flex-direction:column}
+  .row img{aspect-ratio:1/1; object-fit:contain; background:var(--side)}
+  .tight{max-width:480px}
+
+  .tblwrap{overflow-x:auto; margin:.5em 0 1.4em}
+  table{border-collapse:collapse; width:100%; font-size:.9375rem}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:var(--side); font-weight:600; font-size:.8125rem; letter-spacing:.03em; text-transform:uppercase; color:var(--muted)}
+  td.q{text-align:center; width:56px; font-variant-numeric:tabular-nums}
+  td.l{white-space:nowrap}
+
+  .pagenav{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:14px}
+  footer{margin-top:28px; font-size:12.5px; color:var(--muted)}
+
+  @media (max-width:900px){
+    .site{display:block}
+    .side{position:static; width:auto; height:auto; border-right:0; border-bottom:1px solid var(--line)}
+    .side nav{padding:8px 0}
+    .topbar{padding:0 20px}
+    .content{padding:0 20px 60px}
+    h2 .anchor,h3 .anchor{position:static; margin-left:.3em}
+  }
+</style>
+</head>
+<body>
+<div class="site">
+
+<aside class="side">
+  <div class="side-head"><a href="#top">ABC Docs</a></div>
+  <nav aria-label="Site">
+    <ul>
+      <li><a class="nl" href="#top">Introduction</a></li>
+      <li><a class="nl" href="#hardware-setup">Hardware Setup</a>
+        <ul>
+          <li><a class="nl" href="#shopping-list">Shopping List</a>
+            <ul>
+              <li><a class="nl" href="#bom">Bill of materials</a></li>
+              <li><a class="nl" href="#tools">Tools</a></li>
+              <li><a class="nl" href="#printable-parts">3D printable parts</a></li>
+            </ul>
+          </li>
+          <li><a class="nl" href="#assembly">Assembly</a>
+            <ul>
+              <li><a class="nl" href="#main-mount">The main mount</a></li>
+              <li><a class="nl" href="#mounting-robot">Mounting the robot</a></li>
+              <li><a class="nl" href="#wrist-camera-gripper">Wrist camera and gripper</a></li>
+              <li><a class="nl" href="#cage">Cage building</a></li>
+            </ul>
+          </li>
+          <li><a class="nl" href="#wiring">Wiring and Electronics</a>
+            <ul>
+              <li><a class="nl" href="#wiring-cameras">Cameras</a></li>
+              <li><a class="nl" href="#wiring-arms">Robot arms</a></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li><span class="soon">Software Setup <small>soon</small></span></li>
+      <li><span class="soon">Collecting Data <small>soon</small></span></li>
+    </ul>
+  </nav>
+  <div class="side-foot"><a href="index.html">hgaurav2k.github.io</a></div>
+</aside>
+
+<div class="page" id="top">
+  <div class="topbar"><span>ABC · bimanual YAM workstation</span><a href="index.html">Home</a></div>
+
+  <div class="content">
+    <p class="crumbs"><a href="#hardware-setup">Hardware Setup</a><span>›</span>Assembly</p>
+    <h1 id="hardware-setup">ABC Hardware Setup</h1>
+    <p class="lede">How to build the ABC bimanual workstation: the robot mount, two YAM arms with wrist cameras and grippers, the wiring, and the cage. Part labels <b>A–F</b> and the numbered badges in the figures match the text.</p>
+
+    <div class="toc">
+      <h4>Table of contents</h4>
+      <ol>
+        <li><a href="#shopping-list">Shopping list</a>
+          <ol><li><a href="#bom">Bill of materials</a></li><li><a href="#tools">Tools</a></li><li><a href="#printable-parts">3D printable parts</a></li></ol></li>
+        <li><a href="#assembly">Assembly</a>
+          <ol>
+            <li><a href="#main-mount">The main mount</a></li>
+            <li><a href="#mounting-robot">Mounting the robot</a> — <a href="#robot-base">robot base</a>, <a href="#clamping">clamping to the table</a></li>
+            <li><a href="#wrist-camera-gripper">Mounting the wrist camera and gripper</a></li>
+            <li><a href="#cage">Cage building instructions</a></li>
+          </ol></li>
+        <li><a href="#wiring">Wiring and electronics</a>
+          <ol><li><a href="#wiring-cameras">Cameras</a></li><li><a href="#wiring-arms">Robot arms</a></li></ol></li>
+      </ol>
+    </div>
+
+    <!-- ===================== SHOPPING LIST ===================== -->
+    <h2 id="shopping-list"><a class="anchor" href="#shopping-list">#</a>Shopping list</h2>
+
+    <h3 id="bom"><a class="anchor" href="#bom">#</a>Bill of materials</h3>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Link</th></tr></thead>
+      <tbody>
+        <tr><td>Robot mounting 3060 extrusion (base rail, <b>A</b>)</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0C6FGGVBN?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1">Amazon</a></td></tr>
+        <tr><td>1200 mm extrusion for cage sides <span style="color:var(--muted)">(do 3 orders of 4)</span></td><td class="q">12</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0D9K3NPQ6?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1">Amazon</a></td></tr>
+        <tr><td>200 mm extrusion for mounting the camera back (<b>B</b>)</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0DP29D2QR?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_5&th=1">Amazon</a></td></tr>
+        <tr><td>1 m black extrusion for camera (<b>F</b>)</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0DP294NXR?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_2&th=1">Amazon</a></td></tr>
+        <tr><td>Intel RealSense D405</td><td class="q">3</td><td class="l"><a class="ext" href="https://www.amazon.com/Intel-RealSense-D405-Webcam-Computer/dp/B09JBBHVTY/">Amazon</a></td></tr>
+        <tr><td>YAM arm</td><td class="q">2</td><td class="l"><a class="ext" href="https://i2rt.com/products/yam-6-dof-arm">I2RT</a></td></tr>
+        <tr><td>Crank gripper (optional but recommended)</td><td class="q">2</td><td class="l"><a class="ext" href="https://i2rt.com/products/yam-gripper-crank-shaft">I2RT</a></td></tr>
+        <tr><td>Corner connectors for 8020 extrusions (3-way corner cubes)</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0CWV7TLB3?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_5&th=1">Amazon</a></td></tr>
+        <tr><td>More corner connectors for 8020 extrusions (black 2835 brackets <b>C</b>, with M6 T-nuts <b>D</b> and bolts <b>E</b>)</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0BS6HPXKL?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_5&th=1">Amazon</a></td></tr>
+        <tr><td>M6 bolts (assortment)</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/Fgruh-Assortment-M6-1-0x10-Washers-Assorted/dp/B0FGX7X2BB/">Amazon</a></td></tr>
+        <tr><td>Camera cables</td><td class="q">3</td><td class="l"><a class="ext" href="https://www.digikey.com/en/products/detail/basler-inc/2000033241/13245598">DigiKey</a></td></tr>
+        <tr><td>White project board</td><td class="q">3</td><td class="l"><a class="ext" href="https://www.officedepot.com/a/products/334961/Office-Depot-Brand-Foam-Board-40/">Office Depot</a></td></tr>
+        <tr><td>Two tables, one adjustable height</td><td class="q">—</td><td class="l"></td></tr>
+        <tr><td>Clamps</td><td class="q">4</td><td class="l"></td></tr>
+        <tr><td>Double-sided adhesive tape</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0CPVFYLDC?ref=nb_sb_ss_w_as-reorder_k0_1_7&amp;crid=95RXCU55NP99&sprefix=double%2B&th=1">Amazon</a></td></tr>
+        <tr><td>Zip ties</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0D5B1VYXW?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_1">Amazon</a></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 id="tools"><a class="anchor" href="#tools">#</a>Tools</h3>
+    <ul>
+      <li>Allen keys</li>
+      <li>X-acto knife or similar, to cut out the board</li>
+    </ul>
+
+    <h3 id="printable-parts"><a class="anchor" href="#printable-parts">#</a>3D printable parts</h3>
+    <p>The top camera mount used in <a href="#main-mount">The main mount</a> is 3D-printed. <mark class="todo">ADD PATH to CAD FILE</mark></p>
+
+    <!-- ===================== ASSEMBLY ===================== -->
+    <h2 id="assembly"><a class="anchor" href="#assembly">#</a>Assembly</h2>
+
+    <h3 id="main-mount"><a class="anchor" href="#main-mount">#</a>The main mount</h3>
+    <p class="important"><b>Note:</b> <mark class="todo">NEED TO TALK ABOUT ALL THE DIMS IN THESE PICTURES</mark></p>
+    <p>In this section, we will build the primary mount for the robot and the top camera. This mount should approximately replicate the simulation environment from XDOF <mark class="todo">ADD PATH TO MUJOCO SIM ENV OF THE WORKSTATION</mark></p>
+
+    <figure id="figure-1">
+      <img src="static/img/abc-setup/fig1-main-mount.jpg" alt="Overview of the main robot mount with parts A, B and F labeled, and close-ups of the A–B joint, its fasteners, the B–F joint and the top camera mount">
+      <figcaption><b>Figure 1.</b><a class="anchor" href="#figure-1">#</a> The main robot mount. <b>A</b> = 3060 base rail, <b>B</b> = 200 mm extrusion, <b>F</b> = 1 m vertical extrusion, <b>C</b> = 2835 corner bracket, <b>D</b> = M6 T-slot sliding nut, <b>E</b> = M6 bolt. Numbered badges refer to the steps below.</figcaption>
+    </figure>
+
+    <ol>
+      <li>Start with the 3060 Robot Mounting Extrusion (<b>A</b>) and attach the 200 mm extrusion (<b>B</b>) to it at the midpoint, using the black 2835 corner brackets (<b>C</b>), M6 T-slot sliding nuts (<b>D</b>) and M6 bolts (<b>E</b>).</li>
+      <li>Now attach the 1 m extrusion (<b>F</b>) to <b>B</b> using the same joint as in 1.</li>
+      <li>Now attach the top camera mount to <b>F</b> using a 10 mm M6 bolt (<b>E</b>) and another sliding T-nut (<b>D</b>). The camera mount can be 3D-printed using <mark class="todo">ADD PATH to CAD FILE</mark></li>
+    </ol>
+
+    <h3 id="mounting-robot"><a class="anchor" href="#mounting-robot">#</a>Mounting the robot</h3>
+    <p>Now, we will mount the robot on the mount we built in <a href="#main-mount">The main mount</a>.</p>
+
+    <h4 id="robot-base">Robot base</h4>
+    <figure id="figure-2">
+      <img src="static/img/abc-setup/fig2-mounting-robot.jpg" alt="Robot arm bolted to the base rail, a close-up of four T-nuts pre-loaded in the rail, and a rotated view of the rail with placement dimensions X and Y">
+      <figcaption><b>Figure 2.</b><a class="anchor" href="#figure-2">#</a> Mounting the robot. Four T-nuts (<b>D</b>) are pre-loaded in rail <b>A</b>; <b>X</b> is the distance from the centre of the four-nut rectangle to the centre of the <b>A–B</b> joint, <b>Y</b> is the spacing between the two nut pairs along the rail. <mark class="todo">X and Y to be provided</mark></figcaption>
+    </figure>
+    <ol>
+      <li>Slide in 4 sliding T-nuts into the base rail we set up in <a href="#main-mount">The main mount</a>. Then, screw in the robot base to it using M6 20 mm bolts.</li>
+      <li>Do this symmetrically for the robot on the other side with the same dimensions.</li>
+    </ol>
+
+    <h4 id="clamping">Clamping to the table</h4>
+    <ol start="3">
+      <li>Clamp the setup above to the top of a table (preferably adjustable height and with lockable wheels). See <a href="#figure-3">Figure 3</a>.</li>
+    </ol>
+    <figure id="figure-3">
+      <img src="static/img/abc-setup/fig3-clamping.jpg" alt="The full bench with both clamps circled, and a close-up of one clamp holding the base rail to the table edge">
+      <figcaption><b>Figure 3.</b><a class="anchor" href="#figure-3">#</a> Clamping the setup to the table. A clamp at each end of the base rail; the near one is shown magnified.</figcaption>
+    </figure>
+
+    <h3 id="wrist-camera-gripper"><a class="anchor" href="#wrist-camera-gripper">#</a>Mounting the wrist camera and gripper</h3>
+    <p>Now, we would like to add a gripper and wrist camera to our robot. Our dataset has two grippers: <code>linear_4310</code> and <code>crank_4310</code> <mark class="todo">ADD LINKS, ALSO MENTION THE YELLOW GRIPPER</mark>. A larger fraction of the data is with <code>crank_4310</code>, so for better performance we recommend using the <code>crank_4310</code> gripper. The camera mount comes along with the gripper from the vendor <a class="ext" href="https://i2rt.com/products/yam-gripper-crank-shaft">I2RT</a>.</p>
+
+    <figure id="figure-4">
+      <img src="static/img/abc-setup/fig4-wrist-gripper.jpg" alt="Gripper and wrist camera on the arm with the gripper joint and camera bracket circled, and close-ups of the gripper mount and the wrist camera mount">
+      <figcaption><b>Figure 4.</b><a class="anchor" href="#figure-4">#</a> Mounting the wrist camera and gripper. Both close-ups belong to step 2.</figcaption>
+    </figure>
+    <ol>
+      <li>Push the gripper onto the ends of the arms. <b>Important:</b> sometimes (for the <code>crank_4310</code> gripper with YAM / YAM-Pro), this fitting is quite tight and requires forceful pushing with the ends properly aligned.</li>
+      <li>This step is just screwing parts together, should be fairly simple with an electronic screwdriver. Tightly screw in the gripper to the arm with long <mark class="todo">M5 screws</mark>. Then screw in the camera mount with M5 screws, and finally screw in the D405 with the holes on the mount.</li>
+      <li>Repeat 1, 2 for the other arm.</li>
+    </ol>
+
+    <h3 id="cage"><a class="anchor" href="#cage">#</a>Cage building instructions</h3>
+    <p>We will need 12 different extrusions to build the cage:</p>
+    <ul>
+      <li>2 of 48 in (same as the Amazon link == 1220 mm)</li>
+      <li>4 cut to 39 in</li>
+      <li>4 cut to 35 in</li>
+    </ul>
+    <div class="row">
+      <figure><img src="static/img/abc-setup/cage-extrusions.jpg" alt="The twelve cut extrusions laid out"><figcaption>The cut extrusions.</figcaption></figure>
+      <figure><img src="static/img/abc-setup/cage-frame-complete.jpg" alt="The finished cage frame on the table"><figcaption>The cage frame will look like this when completed.</figcaption></figure>
+    </div>
+    <p>We will build the back of the cage first.</p>
+    <ul>
+      <li>Attach the four corners using the 3-way connectors. The 48″ extrusions form the cross beams and the 35″ form the vertical. <b>Important:</b> ensure that all the extra corner connectors are pointing out in the same direction.
+        <div class="row">
+          <figure><img src="static/img/abc-setup/cage-back-start.jpg" alt="First corner of the back frame with a 3-way connector"><figcaption>Start of the back frame.</figcaption></figure>
+          <figure><img src="static/img/abc-setup/cage-back-corners.jpg" alt="Back frame with all four corners attached"><figcaption>The result after the four corners.</figcaption></figure>
+        </div>
+      </li>
+      <li>Attach the bottom two connectors as follows.
+        <figure class="tight"><img src="static/img/abc-setup/cage-bottom-connectors.jpg" alt="Bottom connectors attached to the back frame"></figure>
+      </li>
+      <li>Then attach the last two vertical 35″ struts using inner angle brackets.
+        <figure class="tight"><img src="static/img/abc-setup/cage-vertical-struts.jpg" alt="Vertical struts attached with inner angle brackets"></figure>
+      </li>
+      <li>We then bolt them together — with corner connectors — to make a frame that looks like this.
+        <figure class="tight" style="max-width:380px"><img src="static/img/abc-setup/cage-bolted-frame.jpg" alt="Frame bolted together with corner connectors"></figure>
+      </li>
+      <li>Finally, use two more corner connectors and attach the remaining side of the back of the cage to complete it.
+        <figure class="tight" style="max-width:380px"><img src="static/img/abc-setup/cage-back-complete.jpg" alt="Completed back of the cage"></figure>
+      </li>
+      <li>You then want to cut out the project board to dimensions matching the size of the sides (so around 35 in × 41 in, but better <mark class="todo">sentence unfinished in source doc</mark></li>
+    </ul>
+
+    <!-- ===================== WIRING ===================== -->
+    <h2 id="wiring"><a class="anchor" href="#wiring">#</a>Wiring and electronics</h2>
+
+    <h3 id="wiring-cameras"><a class="anchor" href="#wiring-cameras">#</a>Cameras</h3>
+    <ul>
+      <li>Use <a class="ext" href="https://www.amazon.com/dp/B0GWR9LR52?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1">JSER cables</a> to connect the three cameras to the computer using USB ports.</li>
+      <li>Prefer USB3 for avoiding intermittent packet drops. If your compute does not have USB3, disable the depth stream of the camera in the <code>deploy/</code> folder in the code to reduce bandwidth requirements.</li>
+      <li>Use zip ties to secure the cable to the robot to the extent possible.</li>
+    </ul>
+
+    <h3 id="wiring-arms"><a class="anchor" href="#wiring-arms">#</a>Robot arms</h3>
+    <ul>
+      <li>The YAM arms ship from <a class="ext" href="https://doc.i2rt.com/products/yam">I2RT</a> with a USB-CAN adapter. Run the CAN cable from the arm to the adapter and plug the adapter into a USB2 port. 1 Mbit/s CAN bus needs almost no bandwidth, so we can save USB3 ports for the cameras.</li>
+      <li>Power each arm separately from its 24 V supply into the power connector on the arm base.</li>
+      <li>Bring the interface up with <code>sudo ip link set can0 up type can bitrate 1000000</code> <mark class="todo">CHECK IF IT IS DESCRIBED IN THE DEPLOYMENT README AND REFER TO IT INSTEAD OF WRITING THIS HERE</mark></li>
+      <li>Remember to do this for either arm.</li>
+    </ul>
+
+    <div class="pagenav">
+      <a href="#shopping-list">← Shopping list</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <footer>ABC Hardware Setup · <a href="index.html">Himanshu Gaurav Singh</a></footer>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.side a.nl[href^="#"]'));
+  var byId={}; links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a;});
+  var targets=[].slice.call(document.querySelectorAll('.content h2[id], .content h3[id]'));
+  function setActive(id){ links.forEach(function(a){a.classList.toggle('active', a.getAttribute('href')==='#'+id);}); }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting && byId[e.target.id]) setActive(e.target.id); });
+    },{rootMargin:'-8% 0px -80% 0px'});
+    targets.forEach(function(t){io.observe(t);});
+  }
+})();
+</script>
+</body>
+</html>
