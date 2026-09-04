@@ -8,7 +8,7 @@
 <style>
   :root{
     --ink:#27262b; --muted:#5c5962; --line:#eeebee; --bg:#ffffff; --side:#f5f6fa;
-    --link:#b5371a; --underline:#e9d4cc; --accent:#d64518; --navhi:#f1e3dc;
+    --link:#1f1e22; --underline:#cfcbd3; --accent:#27262b; --navhi:#e6e4ea;
     --todo-bg:#fff3cd; --todo-ink:#7a4b00; --code-bg:#f5f6fa; --sidebar-w:264px; --content-w:50rem;
   }
   *{box-sizing:border-box}
@@ -29,8 +29,8 @@
   .side ul{list-style:none; margin:0; padding:0}
   .side li{margin:0}
   .side a.nl{display:block; padding:6px 20px; font-size:14px; color:var(--ink); text-decoration:none; line-height:1.4}
-  .side a.nl:hover{background:linear-gradient(-90deg,var(--navhi) 0%,rgba(241,227,220,.8) 80%,rgba(241,227,220,0) 100%)}
-  .side a.nl.active{font-weight:600; color:var(--link); background:linear-gradient(-90deg,var(--navhi) 0%,rgba(241,227,220,.8) 80%,rgba(241,227,220,0) 100%)}
+  .side a.nl:hover{background:linear-gradient(-90deg,var(--navhi) 0%,rgba(230,228,234,.8) 80%,rgba(230,228,234,0) 100%)}
+  .side a.nl.active{font-weight:600; color:var(--link); background:linear-gradient(-90deg,var(--navhi) 0%,rgba(230,228,234,.8) 80%,rgba(230,228,234,0) 100%)}
   .side ul ul a.nl{padding-left:40px; font-size:14px}
   .side ul ul ul a.nl{padding-left:56px; font-size:13.5px}
   .side .soon{display:block; padding:6px 20px; font-size:14px; color:#a09da5; line-height:1.4}
@@ -62,11 +62,10 @@
   .toc h4{margin:0 0 .5em}
   .toc ol{margin:0}
   .toc ol ol{margin-top:.15em}
-  .toc a{text-decoration:none}
-  .toc a:hover{text-decoration:underline}
+  .toc li{margin:.15em 0}
 
   /* ---------- blocks ---------- */
-  .important{margin:0 0 1em; padding:10px 14px; border-left:4px solid var(--accent); background:#fff7f4; border-radius:0 4px 4px 0}
+  .important{margin:0 0 1em; padding:10px 14px; border-left:4px solid var(--accent); background:var(--side); border-radius:0 4px 4px 0}
   .important b{color:var(--accent)}
   mark.todo{background:var(--todo-bg); color:var(--todo-ink); padding:.05em .35em; border-radius:4px; font-weight:600}
   mark.todo::before{content:"TODO: "; font-size:.8em; letter-spacing:.04em}
