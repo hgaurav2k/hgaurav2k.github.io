@@ -18,6 +18,8 @@
   a:hover{text-decoration-color:var(--link)}
   a.ext::after{content:" \2197"; font-size:.8em; color:var(--muted)}
   code{font:.875em SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; background:var(--code-bg); border:1px solid var(--line); padding:.1em .4em; border-radius:4px}
+  pre{margin:.5em 0 .8em; padding:10px 14px; background:var(--code-bg); border:1px solid var(--line); border-radius:6px; overflow-x:auto; font-size:.875rem; line-height:1.5}
+  pre code{border:0; padding:0; background:none; font-size:1em}
 
   /* ---------- frame ---------- */
   .site{display:flex; min-height:100vh}
@@ -161,7 +163,7 @@
             <li><a href="#cage">Cage building instructions</a></li>
           </ol></li>
         <li><a href="#wiring">Wiring and electronics</a>
-          <ol><li><a href="#wiring-cameras">Cameras</a></li><li><a href="#wiring-arms">Robot arms</a></li></ol></li>
+          <ol><li><a href="#wiring-cameras">Cameras</a></li><li><a href="#wiring-arms">Robot arms</a> — <a href="#wiring-can-setup">CAN interface setup</a></li></ol></li>
       </ol>
     </div>
 
@@ -313,9 +315,23 @@
     <ul>
       <li>The YAM arms ship from <a class="ext" href="https://doc.i2rt.com/products/yam">I2RT</a> with a USB-CAN adapter. Run the CAN cable from the arm to the adapter and plug the adapter into a USB2 port. 1 Mbit/s CAN bus needs almost no bandwidth, so we can save USB3 ports for the cameras.</li>
       <li>Power each arm separately from its 24 V supply into the power connector on the arm base.</li>
-      <li>Bring the interface up with <code>sudo ip link set can0 up type can bitrate 1000000</code> <mark class="todo">CHECK IF IT IS DESCRIBED IN THE DEPLOYMENT README AND REFER TO IT INSTEAD OF WRITING THIS HERE</mark></li>
-      <li>Remember to do this for either arm.</li>
+      <li>Do this for both arms. With both adapters plugged in, <code>ip link show</code> should list two raw interfaces, <code>can0</code> and <code>can1</code>.</li>
     </ul>
+
+    <h4 id="wiring-can-setup">Naming and bringing up the CAN interfaces</h4>
+    <p>Raw <code>can0</code>/<code>can1</code> names depend on plug-in order, so the deploy code addresses each arm by a stable name (<code>can_l_foll</code>, <code>can_r_foll</code>, and <code>can_l_lead</code>/<code>can_r_lead</code> for leader arms) tied to the adapter's USB serial. <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/deploy/scripts/setup_can_names.sh"><code>deploy/scripts/setup_can_names.sh</code></a> does all of it: writes the udev rules, renames the interfaces, sets the 1 Mbit/s bitrate and brings them up.</p>
+    <ol>
+      <li>Add your station to <code>PROFILES</code> in <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/deploy/robot/config.py"><code>deploy/robot/config.py</code></a>. The <code>can_serials</code> entry takes the four adapter serials (left leader, left follower, right leader, right follower); leave the leader slots empty if you only have follower arms. You can put the current raw name (e.g. <code>"can0"</code>) instead of a serial — the script resolves it with <code>udevadm</code> — or read it yourself: <code>udevadm info -a /sys/class/net/can0 | grep 'ATTRS{serial}'</code>.</li>
+      <li>Run the script as root, keeping the profile in the environment:
+        <pre><code>export ROBOT_PROFILE=&lt;your_profile&gt;
+sudo -E bash deploy/scripts/setup_can_names.sh --followers-only</code></pre>
+        Drop <code>--followers-only</code> if you also have leader arms.</li>
+      <li>Verify:
+        <pre><code>ip link show type can
+ip -details link show can_l_foll</code></pre>
+        Each follower should appear by its stable name, <code>state UP</code>, with <code>bitrate 1000000</code> in the details.</li>
+      <li>If an interface drops or comes back as <code>can0</code> after a replug, <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/deploy/scripts/reset_all_can.sh"><code>deploy/scripts/reset_all_can.sh</code></a> bounces every CAN interface at 1 Mbit/s; rerun <code>setup_can_names.sh</code> if the names are wrong.</li>
+    </ol>
 
     <div class="pagenav">
       <a href="#shopping-list">← Shopping list</a>
