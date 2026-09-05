@@ -207,11 +207,11 @@
 
     <h3 id="main-mount"><a class="anchor" href="#main-mount">#</a>The main mount</h3>
     <p class="important"><b>Note:</b> <mark class="todo">NEED TO TALK ABOUT ALL THE DIMS IN THESE PICTURES</mark></p>
-    <p>In this section, we will build the primary mount for the robot and the top camera. The mount should approximately replicate the simulation environment: the empty bimanual scene <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/models/yam_bimanual_empty.xml"><code>abc_sim/models/yam_bimanual_empty.xml</code></a>, which <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/scene_xml.py"><code>abc_sim/scene_xml.py</code></a> loads and transforms at run time. <a href="#figure-2">Figure 2</a> is a render of that scene with the dimensions we are matching; the blue dimensions in <a href="#figure-1">Figure 1</a> are the same numbers on the real mount.</p>
+    <p>In this section, we will build the primary mount for the robot and the top camera. The mount should approximately replicate the simulation environment: the empty bimanual scene <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/models/yam_bimanual_empty.xml"><code>abc_sim/models/yam_bimanual_empty.xml</code></a>, which <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/scene_xml.py"><code>abc_sim/scene_xml.py</code></a> loads and transforms at run time. <a href="#figure-2">Figure 2</a> is a render of that scene with the dimensions we are matching.</p>
 
     <figure id="figure-1">
       <img src="static/img/abc-setup/fig1-main-mount.jpg" alt="Overview of the main robot mount with parts A, B and F labeled, and close-ups of the A–B joint, its fasteners, the B–F joint and the top camera mount">
-      <figcaption><b>Figure 1.</b><a class="anchor" href="#figure-1">#</a> The main robot mount. <b>A</b> = 3060 base rail, <b>B</b> = 200 mm extrusion, <b>F</b> = 1 m vertical extrusion, <b>C</b> = 2835 corner bracket, <b>D</b> = M6 T-slot sliding nut, <b>E</b> = M6 bolt. Numbered badges refer to the steps below; blue dimensions are the sim targets from <a href="#figure-2">Figure 2</a>.</figcaption>
+      <figcaption><b>Figure 1.</b><a class="anchor" href="#figure-1">#</a> The main robot mount. <b>A</b> = 3060 base rail, <b>B</b> = 200 mm extrusion, <b>F</b> = 1 m vertical extrusion, <b>C</b> = 2835 corner bracket, <b>D</b> = M6 T-slot sliding nut, <b>E</b> = M6 bolt. Numbered badges refer to the steps below.</figcaption>
     </figure>
 
     <ol>
@@ -231,15 +231,13 @@
         <tr><td>Top camera height</td><td><b>954 mm</b> above the rail top (camera centre); 86 mm forward of the post plane, tilted down</td><td><code>top_camera_d405</code> in the sim: z = 1.704 m, table at z = 0.75 m</td></tr>
         <tr><td>Robot base ↔ post</td><td><b>252.5 mm</b> from the post plane to the centre of each robot base, measured perpendicular to the rail</td><td><code>left_arm</code>/<code>right_arm</code> at x = 0.2525 m, gate at x = 0</td></tr>
         <tr><td>Robot spacing</td><td><b>310 mm</b> either side of the centre line (620 mm between base centres)</td><td>arm bodies at y = ±0.31 m</td></tr>
-        <tr><td>Rail top above floor</td><td>750 mm</td><td>table plane z = 0.75 m</td></tr>
-        <tr><td>Gate posts (cage)</td><td>1150 mm apart; top bar 915 mm above the rail top</td><td><code>gate_collision</code> geoms at y = ±0.575 m, z = 0.915 m</td></tr>
-      </tbody>
+                      </tbody>
     </table>
     </div>
 
     <figure id="figure-2">
-      <img src="static/img/abc-setup/fig2-sim-scene.jpg" alt="MuJoCo render of yam_bimanual_empty.xml: a 3/4 view of the stand, gate and two YAM arms, plus dimensioned side and front elevations">
-      <figcaption><b>Figure 2.</b><a class="anchor" href="#figure-2">#</a> The simulation environment (<code>yam_bimanual_empty.xml</code>, enclosure walls hidden) rendered with MuJoCo. Side and front elevations are orthographic, so the blue dimensions are read straight off the model.</figcaption>
+      <img src="static/img/abc-setup/fig2-sim-scene.jpg" alt="Dimensioned side and front elevations of yam_bimanual_empty.xml rendered with MuJoCo">
+      <figcaption><b>Figure 2.</b><a class="anchor" href="#figure-2">#</a> The simulation environment (<code>yam_bimanual_empty.xml</code>) rendered with MuJoCo as orthographic side and front elevations, so the dimensions are read straight off the model. The sim's gate arch is hidden in the front view; on the real mount its place is taken by the single centre post <b>F</b>.</figcaption>
     </figure>
 
     <h3 id="mounting-robot"><a class="anchor" href="#mounting-robot">#</a>Mounting the robot</h3>
