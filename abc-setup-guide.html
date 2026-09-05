@@ -207,11 +207,11 @@
 
     <h3 id="main-mount"><a class="anchor" href="#main-mount">#</a>The main mount</h3>
     <p class="important"><b>Note:</b> <mark class="todo">NEED TO TALK ABOUT ALL THE DIMS IN THESE PICTURES</mark></p>
-    <p>In this section, we will build the primary mount for the robot and the top camera. The mount should approximately replicate the simulation environment: the empty bimanual scene <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/models/yam_bimanual_empty.xml"><code>abc_sim/models/yam_bimanual_empty.xml</code></a>, which <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/scene_xml.py"><code>abc_sim/scene_xml.py</code></a> loads and transforms at run time. <a href="#figure-2">Figure 2</a> is a render of that scene with the dimensions we are matching.</p>
+    <p>In this section, we will build the primary mount for the robot and the top camera. The mount should approximately replicate the simulation environment: the empty bimanual scene <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/models/yam_bimanual_empty.xml"><code>abc_sim/models/yam_bimanual_empty.xml</code></a>, which <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/abc_sim/scene_xml.py"><code>abc_sim/scene_xml.py</code></a> loads and transforms at run time. The lower half of <a href="#figure-1">Figure 1</a> is a render of that scene with the dimensions we are matching.</p>
 
     <figure id="figure-1">
-      <img src="static/img/abc-setup/fig1-main-mount.jpg" alt="Overview of the main robot mount with parts A, B and F labeled, and close-ups of the A–B joint, its fasteners, the B–F joint and the top camera mount">
-      <figcaption><b>Figure 1.</b><a class="anchor" href="#figure-1">#</a> The main robot mount. <b>A</b> = 3060 base rail, <b>B</b> = 200 mm extrusion, <b>F</b> = 1 m vertical extrusion, <b>C</b> = 2835 corner bracket, <b>D</b> = M6 T-slot sliding nut, <b>E</b> = M6 bolt. Numbered badges refer to the steps below.</figcaption>
+      <img src="static/img/abc-setup/fig1-main-mount.jpg" alt="Overview of the main robot mount with parts A, B and F labeled, close-ups of the joints, and dimensioned side and front elevations of the simulation scene">
+      <figcaption><b>Figure 1.</b><a class="anchor" href="#figure-1">#</a> The main robot mount. <b>A</b> = 3060 base rail, <b>B</b> = 200 mm extrusion, <b>F</b> = 1 m vertical extrusion, <b>C</b> = 2835 corner bracket, <b>D</b> = M6 T-slot sliding nut, <b>E</b> = M6 bolt. Numbered badges refer to the steps below. Bottom: orthographic side and front elevations of <code>yam_bimanual_empty.xml</code> rendered with MuJoCo — the top D405 sits 954 mm above the rail top and 86 mm forward of the post; the robot bases are 252.5 mm from the post plane and 310 mm either side of the centre line. The sim's gate arch is hidden in the front view; on the real mount its place is taken by the single centre post <b>F</b>.</figcaption>
     </figure>
 
     <ol>
@@ -220,33 +220,14 @@
       <li>Now attach the top camera mount to <b>F</b> using a 10 mm M6 bolt (<b>E</b>) and another sliding T-nut (<b>D</b>). The camera mount can be 3D-printed using <mark class="todo">ADD PATH to CAD FILE</mark></li>
     </ol>
 
-    <h4 id="mount-dimensions">Dimensions</h4>
-    <div class="tblwrap">
-    <table>
-      <thead><tr><th>Element</th><th>Dimension</th><th>Where it comes from</th></tr></thead>
-      <tbody>
-        <tr><td><b>A</b> — base rail</td><td>3060 profile (30 × 60 mm section); length <mark class="todo">confirm from the BOM listing</mark></td><td>BOM</td></tr>
-        <tr><td><b>B</b> — cross piece</td><td>200 mm</td><td>BOM</td></tr>
-        <tr><td><b>F</b> — vertical post</td><td>1000 mm</td><td>BOM</td></tr>
-        <tr><td>Top camera height</td><td><b>954 mm</b> above the rail top (camera centre); 86 mm forward of the post plane, tilted down</td><td><code>top_camera_d405</code> in the sim: z = 1.704 m, table at z = 0.75 m</td></tr>
-        <tr><td>Robot base ↔ post</td><td><b>252.5 mm</b> from the post plane to the centre of each robot base, measured perpendicular to the rail</td><td><code>left_arm</code>/<code>right_arm</code> at x = 0.2525 m, gate at x = 0</td></tr>
-        <tr><td>Robot spacing</td><td><b>310 mm</b> either side of the centre line (620 mm between base centres)</td><td>arm bodies at y = ±0.31 m</td></tr>
-                      </tbody>
-    </table>
-    </div>
-
-    <figure id="figure-2">
-      <img src="static/img/abc-setup/fig2-sim-scene.jpg" alt="Dimensioned side and front elevations of yam_bimanual_empty.xml rendered with MuJoCo">
-      <figcaption><b>Figure 2.</b><a class="anchor" href="#figure-2">#</a> The simulation environment (<code>yam_bimanual_empty.xml</code>) rendered with MuJoCo as orthographic side and front elevations, so the dimensions are read straight off the model. The sim's gate arch is hidden in the front view; on the real mount its place is taken by the single centre post <b>F</b>.</figcaption>
-    </figure>
 
     <h3 id="mounting-robot"><a class="anchor" href="#mounting-robot">#</a>Mounting the robot</h3>
     <p>Now, we will mount the robot on the mount we built in <a href="#main-mount">The main mount</a>.</p>
 
     <h4 id="robot-base">Robot base</h4>
-    <figure id="figure-3">
+    <figure id="figure-2">
       <img src="static/img/abc-setup/fig2-mounting-robot.jpg" alt="Robot arm bolted to the base rail, a close-up of four T-nuts pre-loaded in the rail, and a rotated view of the rail with placement dimensions X and Y">
-      <figcaption><b>Figure 3.</b><a class="anchor" href="#figure-3">#</a> Mounting the robot. Four T-nuts (<b>D</b>) are pre-loaded in rail <b>A</b>; <b>X</b> is the distance from the centre of the four-nut rectangle to the centre of the <b>A–B</b> joint, <b>Y</b> is the spacing between the two nut pairs along the rail. <mark class="todo">X and Y to be provided</mark></figcaption>
+      <figcaption><b>Figure 2.</b><a class="anchor" href="#figure-2">#</a> Mounting the robot. Four T-nuts (<b>D</b>) are pre-loaded in rail <b>A</b>; <b>X</b> is the distance from the centre of the four-nut rectangle to the centre of the <b>A–B</b> joint, <b>Y</b> is the spacing between the two nut pairs along the rail. <mark class="todo">X and Y to be provided</mark></figcaption>
     </figure>
     <ol>
       <li>Slide in 4 sliding T-nuts into the base rail we set up in <a href="#main-mount">The main mount</a>. Then, screw in the robot base to it using M6 20 mm bolts.</li>
@@ -255,19 +236,19 @@
 
     <h4 id="clamping">Clamping to the table</h4>
     <ol start="3">
-      <li>Clamp the setup above to the top of a table (preferably adjustable height and with lockable wheels). See <a href="#figure-4">Figure 4</a>.</li>
+      <li>Clamp the setup above to the top of a table (preferably adjustable height and with lockable wheels). See <a href="#figure-3">Figure 3</a>.</li>
     </ol>
-    <figure id="figure-4">
+    <figure id="figure-3">
       <img src="static/img/abc-setup/fig3-clamping.jpg" alt="The full bench with both clamps circled, and a close-up of one clamp holding the base rail to the table edge">
-      <figcaption><b>Figure 4.</b><a class="anchor" href="#figure-4">#</a> Clamping the setup to the table. A clamp at each end of the base rail; the near one is shown magnified.</figcaption>
+      <figcaption><b>Figure 3.</b><a class="anchor" href="#figure-3">#</a> Clamping the setup to the table. A clamp at each end of the base rail; the near one is shown magnified.</figcaption>
     </figure>
 
     <h3 id="wrist-camera-gripper"><a class="anchor" href="#wrist-camera-gripper">#</a>Mounting the wrist camera and gripper</h3>
     <p>Now, we would like to add a gripper and wrist camera to our robot. Our dataset has two grippers: <code>linear_4310</code> and <code>crank_4310</code> <mark class="todo">ADD LINKS, ALSO MENTION THE YELLOW GRIPPER</mark>. A larger fraction of the data is with <code>crank_4310</code>, so for better performance we recommend using the <code>crank_4310</code> gripper. The camera mount comes along with the gripper from the vendor <a class="ext" href="https://i2rt.com/products/yam-gripper-crank-shaft">I2RT</a>.</p>
 
-    <figure id="figure-5">
+    <figure id="figure-4">
       <img src="static/img/abc-setup/fig4-wrist-gripper.jpg" alt="Gripper and wrist camera on the arm with the gripper joint and camera bracket circled, and close-ups of the gripper mount and the wrist camera mount">
-      <figcaption><b>Figure 5.</b><a class="anchor" href="#figure-5">#</a> Mounting the wrist camera and gripper. Both close-ups belong to step 2.</figcaption>
+      <figcaption><b>Figure 4.</b><a class="anchor" href="#figure-4">#</a> Mounting the wrist camera and gripper. Both close-ups belong to step 2.</figcaption>
     </figure>
     <ol>
       <li>Push the gripper onto the ends of the arms. <b>Important:</b> sometimes (for the <code>crank_4310</code> gripper with YAM / YAM-Pro), this fitting is quite tight and requires forceful pushing with the ends properly aligned.</li>
