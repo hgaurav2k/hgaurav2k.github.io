@@ -1,0 +1,75 @@
+{
+	admin off
+	persist_config off
+}
+
+# This file contains only a named authentication snippet, not site routes.
+# Production loads it from a root-owned systemd credential, outside the repo.
+import {$RLVIZ_AUTH_FILE}
+
+{$SITE_ADDRESS:himanshusingh.ai www.himanshusingh.ai} {
+	@www host www.himanshusingh.ai
+	redir @www https://himanshusingh.ai{uri} permanent
+
+	header X-Content-Type-Options nosniff
+
+	@private path /rlviz /rlviz/*
+	handle @private {
+		route {
+			header {
+				Cache-Control "private, no-store"
+				X-Robots-Tag "noindex, nofollow, noarchive"
+				Referrer-Policy no-referrer
+				X-Frame-Options DENY
+				Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+			}
+			import rlviz_auth
+
+			@bare path /rlviz
+			redir @bare /rlviz/ 308
+
+			@backend path /rlviz/api/* /rlviz/media
+			handle @backend {
+				uri strip_prefix /rlviz
+				request_body {
+					max_size 8KB
+				}
+				reverse_proxy 127.0.0.1:8095 {
+					# Preserve Host for the viewer's Origin/Host CSRF check.
+					# The backend never needs the user's password or cookies.
+					header_up -Authorization
+					header_up -Cookie
+					header_down -Server
+					header_down Cache-Control "private, no-store"
+					transport http {
+						response_header_timeout 90s
+					}
+				}
+			}
+			handle {
+				root * {$SITE_ROOT:/srv/himanshusingh.ai/current}
+				file_server
+			}
+		}
+	}
+
+	# These existing project sites live in other GitHub repositories. Their
+	# github.io URLs currently redirect to this domain; preserve those paths.
+	@projects path /trackr /trackr/* /hop /hop/*
+	handle @projects {
+		reverse_proxy https://hgaurav2k.github.io {
+			header_up Host himanshusingh.ai
+			header_up -Authorization
+			header_up -Cookie
+		}
+	}
+
+	handle {
+		root * {$SITE_ROOT:/srv/himanshusingh.ai/current}
+		# Defense in depth: the exported document root contains no dotfiles,
+		# repository metadata, deployment code, credentials, or RL archives.
+		@hidden path_regexp hidden (^|/)\.
+		respond @hidden 404
+		file_server
+	}
+}
