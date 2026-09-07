@@ -9,16 +9,16 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import secrets
 import socket
 import subprocess
 import tempfile
 import time
+from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
-
 from prepare import REPO
 
 
@@ -37,14 +37,17 @@ def main():
         auth = root / "auth.caddy"
         auth.write_text("(rlviz_auth) {\n basic_auth {\n rlviz " + hashed + "\n }\n}\n")
         auth.chmod(0o600)
+        tls_file = root / "tls.caddy"
+        tls_file.write_text("(rlviz_tls) {\n}\n")
         with socket.socket() as port:
             port.bind(("127.0.0.1", 0))
             address = f"http://127.0.0.1:{port.getsockname()[1]}"
         environment = {
             **os.environ,
             "SITE_ADDRESS": address,
-            "SITE_ROOT": str(REPO / ".deploy/prepared/public"),
+            "SITE_ROOT": str(REPO / ".deploy/prepared/site"),
             "RLVIZ_AUTH_FILE": str(auth),
+            "RLVIZ_TLS_FILE": str(tls_file),
             "XDG_DATA_HOME": str(root / "data"),
             "XDG_CONFIG_HOME": str(root / "config"),
         }
@@ -63,6 +66,10 @@ def main():
                     try:
                         with urlopen(address, timeout=1):
                             break
+                    except HTTPError as exc:
+                        if exc.code == 401:
+                            break
+                        raise
                     except OSError:
                         time.sleep(0.05)
                 else:
@@ -128,9 +135,6 @@ def main():
                         ),
                         "browser_errors": errors,
                     }
-                    for path in ("/trackr/", "/hop/"):
-                        result = context.request.get(address + path)
-                        assert result.status == 200, (path, result.status)
                     screenshot = REPO / ".deploy/browser-smoke.png"
                     page.screenshot(path=str(screenshot), full_page=True)
                     print(json.dumps(details, indent=2))

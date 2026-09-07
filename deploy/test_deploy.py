@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import base64
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
 import secrets
 import socket
 import subprocess
@@ -14,38 +12,59 @@ import tempfile
 import threading
 import time
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from install import DOMAIN, validate_certificate
 from prepare import (
-    REPO,
     DEFAULT_VIEWER,
+    REPO,
     adapt_viewer,
-    allowed_public_path,
     replace_once,
 )
 
 
 class ExportTests(unittest.TestCase):
-    def test_allowlist(self):
-        for name in (
-            "index.html",
-            "data/resume.pdf",
-            "static/img/himanshu.jpg",
-            "fonts/test.woff2",
-        ):
-            self.assertTrue(allowed_public_path(Path(name)), name)
-        for name in (
-            ".git/config",
-            "deploy/Caddyfile",
-            ".deploy/auth.caddy",
-            "data/weights.pt",
-            "data/episode.npz",
-            "data/.secret.pdf",
-            "data/../index.html",
-            "/index.html",
-        ):
-            self.assertFalse(allowed_public_path(Path(name)), name)
+    def test_only_private_frontend_is_exported(self):
+        site = REPO / ".deploy/prepared/site"
+        self.assertEqual(
+            {str(path.relative_to(site)) for path in site.rglob("*") if path.is_file()},
+            {"rlviz/index.html", "rlviz/app.js", "rlviz/style.css"},
+        )
+
+    def test_public_redirect_contains_no_viewer(self):
+        redirect = (REPO / "rlviz/index.html").read_text()
+        self.assertIn("https://rlviz.himanshusingh.ai/rlviz/", redirect)
+        self.assertIn("window.location.hash", redirect)
+        self.assertIn("window.location.search", redirect)
+        self.assertNotIn("/api/", redirect)
+        self.assertNotIn("app.js", redirect)
+        self.assertIn("  - deploy", (REPO / "_config.yml").read_text())
+
+    def test_public_redirect_preserves_selection_without_open_redirect(self):
+        script = """
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync('rlviz/index.html', 'utf8');
+const code = html.match(/<script>([\\s\\S]*?)<\\/script>/)[1];
+let result;
+const location = {
+  search: '?run=a%2Fb&next=https://other.example/',
+  hash: '#episode=2&step=37',
+  replace: value => { result = value; },
+};
+vm.runInNewContext(code, { URL, window: { location } });
+const destination = new URL(result);
+assert.equal(destination.origin, 'https://rlviz.himanshusingh.ai');
+assert.equal(destination.pathname, '/rlviz/');
+assert.equal(destination.search, location.search);
+assert.equal(destination.hash, location.hash);
+"""
+        subprocess.run(["node", "-e", script], cwd=REPO, check=True)
 
     def test_fail_closed_when_viewer_changes(self):
         for text in ("missing", "expected expected"):
@@ -64,10 +83,7 @@ class ExportTests(unittest.TestCase):
         self.assertNotIn('query("/media",', app)
 
     def test_export_contains_no_metadata_or_archives(self):
-        public = REPO / ".deploy/prepared/public"
-        self.assertEqual(
-            (public / "index.html").read_bytes(), (REPO / "index.html").read_bytes()
-        )
+        public = REPO / ".deploy/prepared/site"
         for path in public.rglob("*"):
             self.assertFalse(path.is_symlink())
             self.assertFalse(
@@ -90,6 +106,62 @@ class ExportTests(unittest.TestCase):
                 check=True,
                 capture_output=True,
             )
+
+
+class CertificateTests(unittest.TestCase):
+    def test_missing_certificate_rejected(self):
+        with (
+            tempfile.TemporaryDirectory(prefix="rlviz-cert-test-") as folder,
+            self.assertRaisesRegex(SystemExit, "DNS verification"),
+        ):
+            validate_certificate(Path(folder))
+
+    def test_untrusted_self_signed_certificate_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="rlviz-cert-test-") as folder:
+            directory = Path(folder)
+            subprocess.run(
+                [
+                    "openssl",
+                    "req",
+                    "-x509",
+                    "-newkey",
+                    "ec",
+                    "-pkeyopt",
+                    "ec_paramgen_curve:prime256v1",
+                    "-nodes",
+                    "-keyout",
+                    str(directory / "privkey.pem"),
+                    "-out",
+                    str(directory / "fullchain.pem"),
+                    "-days",
+                    "30",
+                    "-subj",
+                    f"/CN={DOMAIN}",
+                    "-addext",
+                    f"subjectAltName=DNS:{DOMAIN}",
+                ],
+                check=True,
+                capture_output=True,
+            )
+            with self.assertRaises(subprocess.CalledProcessError):
+                validate_certificate(directory)
+
+    def test_mismatched_key_rejected_after_chain_and_expiry_checks(self):
+        with tempfile.TemporaryDirectory(prefix="rlviz-cert-test-") as folder:
+            directory = Path(folder)
+            (directory / "fullchain.pem").write_text("test-certificate")
+            (directory / "privkey.pem").write_text("test-private-key")
+            with (
+                patch("install.subprocess.run") as checked,
+                patch("install.subprocess.check_output", side_effect=[b"a", b"b"]),
+                self.assertRaisesRegex(SystemExit, "do not match"),
+            ):
+                validate_certificate(directory)
+            verification = checked.call_args_list[0].args[0]
+            self.assertIn("-verify_hostname", verification)
+            self.assertIn(DOMAIN, verification)
+            self.assertIn("-CApath", verification)
+            self.assertIn("-checkend", checked.call_args_list[1].args[0])
 
 
 class Backend(BaseHTTPRequestHandler):
@@ -152,6 +224,8 @@ class GatewayTests(unittest.TestCase):
             "(rlviz_auth) {\n basic_auth {\n rlviz " + hashed + "\n }\n}\n"
         )
         cls.auth_file.chmod(0o600)
+        cls.tls_file = cls.root / "tls.caddy"
+        cls.tls_file.write_text("(rlviz_tls) {\n}\n")
         cls.config = cls.root / "Caddyfile"
         cls.config.write_text(
             (REPO / "deploy/Caddyfile")
@@ -165,8 +239,9 @@ class GatewayTests(unittest.TestCase):
         cls.environment = {
             **os.environ,
             "SITE_ADDRESS": cls.address,
-            "SITE_ROOT": str(REPO / ".deploy/prepared/public"),
+            "SITE_ROOT": str(REPO / ".deploy/prepared/site"),
             "RLVIZ_AUTH_FILE": str(cls.auth_file),
+            "RLVIZ_TLS_FILE": str(cls.tls_file),
             "XDG_DATA_HOME": str(cls.root / "data"),
             "XDG_CONFIG_HOME": str(cls.root / "config"),
         }
@@ -186,6 +261,10 @@ class GatewayTests(unittest.TestCase):
                 with urlopen(cls.address, timeout=1) as response:
                     if response.status == 200:
                         break
+            except HTTPError as exc:
+                if exc.code == 401:
+                    break
+                raise
             except OSError:
                 time.sleep(0.05)
         else:
@@ -218,14 +297,17 @@ class GatewayTests(unittest.TestCase):
         with response:
             return response.status, response.headers, response.read()
 
-    def test_homepage_public_unchanged(self):
-        status, _, body = self.request("/")
+    def test_root_is_private_and_redirects_after_login(self):
+        self.assertEqual(self.request("/")[0], 401)
+        status, _, body = self.request("/", authenticated=True)
         self.assertEqual(status, 200)
-        self.assertEqual(body, (REPO / "index.html").read_bytes())
+        self.assertIn(b"/rlviz/app.js", body)
 
     def test_production_domains_and_tls_config(self):
         environment = dict(self.environment)
         environment.pop("SITE_ADDRESS")
+        environment["RLVIZ_TLS_FILE"] = str(REPO / "deploy/tls.caddy")
+        environment["CREDENTIALS_DIRECTORY"] = str(self.root)
         result = subprocess.run(
             [str(REPO / ".deploy/tools/caddy"), "adapt", "--config", str(self.config)],
             env=environment,
@@ -236,12 +318,18 @@ class GatewayTests(unittest.TestCase):
         config = json.loads(result.stdout)
         server = next(iter(config["apps"]["http"]["servers"].values()))
         self.assertEqual(server["listen"], [":443"])
-        self.assertIn("himanshusingh.ai", result.stdout)
-        self.assertIn("www.himanshusingh.ai", result.stdout)
+        self.assertEqual(
+            server["routes"][0]["match"][0]["host"], ["rlviz.himanshusingh.ai"]
+        )
+        self.assertNotIn("www.himanshusingh.ai", result.stdout)
+        pair = config["apps"]["tls"]["certificates"]["load_files"][0]
+        self.assertEqual(pair["certificate"], str(self.root / "fullchain.pem"))
+        self.assertEqual(pair["key"], str(self.root / "privkey.pem"))
         self.assertTrue(config["admin"]["disabled"])
 
     def test_every_private_route_requires_password(self):
         for path in (
+            "/",
             "/rlviz",
             "/rlviz/",
             "/rlviz/index.html",
@@ -350,7 +438,8 @@ class GatewayTests(unittest.TestCase):
             "/real-ogpo-data/",
         ):
             with self.subTest(path=path):
-                self.assertEqual(self.request(path)[0], 404)
+                self.assertEqual(self.request(path)[0], 401)
+                self.assertEqual(self.request(path, authenticated=True)[0], 404)
 
 
 if __name__ == "__main__":

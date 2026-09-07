@@ -1,5 +1,5 @@
 [Unit]
-Description=Himanshu's public homepage and authenticated RL viewer gateway
+Description=VPN-only authenticated RL viewer gateway
 Wants=network-online.target
 After=network-online.target
 
@@ -9,7 +9,10 @@ User=rlviz-web
 DynamicUser=yes
 StateDirectory=rlviz-web
 LoadCredential=auth.caddy:/etc/rlviz-web/auth.caddy
+LoadCredential=fullchain.pem:/etc/rlviz-web/tls/fullchain.pem
+LoadCredential=privkey.pem:/etc/rlviz-web/tls/privkey.pem
 Environment=RLVIZ_AUTH_FILE=%d/auth.caddy
+Environment=RLVIZ_TLS_FILE=/etc/rlviz-web/tls.caddy
 Environment=XDG_DATA_HOME=/var/lib/rlviz-web/data
 Environment=XDG_CONFIG_HOME=/var/lib/rlviz-web/config
 ExecStart=/usr/local/lib/rlviz-web/caddy run --config /etc/rlviz-web/Caddyfile --adapter caddyfile

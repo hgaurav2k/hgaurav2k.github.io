@@ -1,131 +1,170 @@
-# Password-protected RL viewer on hbox
+# Public homepage, private RL viewer
 
-This branch adds an independent Caddy gateway. It does not modify the homepage,
-the RL worktree, the running viewer, or the training data. The existing viewer
-at `127.0.0.1:8095` supplies live APIs and videos; only its three static frontend
-assets are copied and adapted to the `/rlviz` URL prefix during deployment.
-Re-run preparation and installation after updating the viewer frontend.
+The homepage stays on GitHub Pages at `https://himanshusingh.ai`. This repository
+can remain private while its Pages site is public using the owner's GitHub
+Pro/education entitlement. Pages publishes branch `rlviz`, root directory.
+The `main` branch and existing homepage contents are unchanged.
+
+The public `/rlviz/` page only redirects to
+`https://rlviz.himanshusingh.ai/rlviz/`, preserving the query and fragment.
+It contains no viewer assets, experiment data, or credentials. `_config.yml`
+excludes the deployment directory from Pages publication.
+
+The separate hostname is served by this always-on machine, hbox. Its campus
+network currently prevents public inbound connections; connect through Berkeley
+VPN to reach it. HTTPS password authentication is also enforced on every route,
+so privacy does not rely solely on that network restriction. Reachability from
+an actual VPN client must be verified separately from local service health.
+
+The existing viewer at `127.0.0.1:8095` supplies live APIs and videos. Only its
+three frontend assets are copied and adapted to the `/rlviz` prefix. The RL
+worktree, process, data, and model weights are not moved or published to GitHub.
+
+## DNS
+
+Keep the homepage pointed at GitHub Pages. Do not point the apex at hbox.
+
+| Type | Name | Value |
+| --- | --- | --- |
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| CNAME | www | hgaurav2k.github.io |
+| A | rlviz | 136.152.142.115 |
+
+Confirm the machine's address is still assigned before changing it. Preserve
+email records and unrelated DNS. Do not add an IPv6 record without verifying
+inbound IPv6 routing and its access restrictions. GitHub manages the homepage
+certificate independently of the viewer certificate below.
 
 ## Prepare and test (no root)
-
-From this repository:
 
 ```bash
 python3 deploy/prepare.py
 python3 -m unittest discover -s deploy -p 'test_*.py' -v
-node --check .deploy/prepared/public/rlviz/app.js
+node --check .deploy/prepared/site/rlviz/app.js
 ```
 
-Optional real-data browser check (uses installed Google Chrome):
+Preparation verifies the pinned official Caddy 2.11.4 Linux x86-64 archive and
+exports only `rlviz/index.html`, `rlviz/app.js`, and `rlviz/style.css` to a fresh
+ignored `.deploy/release-*/site` directory. Metadata is outside the document
+root. Re-run preparation and installation when the viewer frontend changes.
+
+The tests use disposable loopback gateways and a mock backend. They check
+authentication, API forwarding, credential stripping, security headers,
+same-origin enforcement, and video byte ranges without changing the real viewer.
+
+Optional browser check against the real viewer (installed Google Chrome):
 
 ```bash
 uv run --no-project --with playwright python deploy/smoke_browser.py
 ```
 
-This also creates only a temporary loopback gateway, but opening the real
-episode can request ordinary cached/on-demand CPU scoring from the viewer.
+This creates its own temporary loopback gateway with a random test password.
+Opening an episode may request ordinary cached/on-demand CPU scoring. The
+screenshot stays in `.deploy/browser-smoke.png`, not Git or the public site.
 
-Preparation downloads official Caddy 2.11.4 for Linux x86-64 and verifies the
-pinned SHA-256 digest from the official GitHub release. It exports an allowlist
-of tracked public assets into a fresh `.deploy/release-*/public` directory,
-never the Git working directory itself. `.deploy` is ignored by Git. No model
-weights, rollout files, credentials, Git metadata, or deployment scripts enter
-the public document root. The viewer source remains outside this repository.
+## Obtain the viewer's HTTPS certificate
 
-Tests start and terminate their own loopback-only gateway and mock backend.
-They do not submit inference jobs to the real viewer or change its process.
+Public HTTP/TLS certificate challenges cannot reach hbox through the campus
+network. Use DNS-01 instead, as the normal user:
 
-## Install on this machine
+```bash
+python3 deploy/request_certificate.py
+```
+
+Certbot prints a TXT record for `_acme-challenge.rlviz.himanshusingh.ai`.
+At GoDaddy, enter `_acme-challenge.rlviz` in the record's name field. Add the
+displayed value, then confirm it resolves through the authoritative nameservers
+and public resolvers before pressing Enter. Values change between challenges;
+do not reuse an old value from a transcript.
+
+Private keys and ACME account state stay under `.deploy/acme` with restrictive
+permissions and are ignored by Git. Never share or commit this directory.
+The helper pins Certbot 5.8.0 and uses an ACME account without an email address.
+
+**Manual DNS issuance does not auto-renew.** Repeat this command before expiry,
+publish the newly requested TXT value, and re-run the installer to load the new
+certificate. `certbot renew` alone is not sufficient without a DNS API hook.
+For unattended operation, configure a narrowly scoped DNS API integration;
+that requires separate DNS-provider access and is not configured here.
+
+## Install on hbox
+
+After issuance and preparation:
 
 ```bash
 sudo python3 -B deploy/install.py
 ```
 
-This prompts locally for a strong password; the username is `rlviz`. Only its
-bcrypt hash is stored, in root-only `/etc/rlviz-web/auth.caddy`. No password or
-hash is committed to Git. A systemd credential supplies the hash to the
-restricted dynamic service user. Reinstallation keeps the existing password.
+The installer verifies the certificate's trusted chain, hostname, remaining
+lifetime, and matching key before making system changes. On first installation
+it prompts locally for a strong viewer password; the username is `rlviz`.
+Reinstallation retains the existing password. Only its bcrypt hash is stored,
+in root-only `/etc/rlviz-web/auth.caddy`; no credentials enter Git.
 
-The installer creates only these deployment-specific system paths:
+Deployment-specific system paths:
 
 - `/usr/local/lib/rlviz-web/caddy`: verified server binary.
-- `/etc/rlviz-web/`: Caddy configuration and private authentication file.
-- `/etc/systemd/system/rlviz-web.service`: dedicated gateway service.
-- `/srv/himanshusingh.ai/releases/` and `current`: public site releases.
-- `/var/lib/rlviz-web/`: systemd-managed certificate/configuration state.
+- `/etc/rlviz-web/`: configuration, root-only authentication and TLS files.
+- `/etc/systemd/system/rlviz-web.service`: restricted dynamic-user gateway.
+- `/srv/rlviz.himanshusingh.ai/releases/` and `current`: viewer asset releases.
+- `/var/lib/rlviz-web/`: systemd-managed gateway state.
 
-It does not install a general sudo exemption, change the firewall, stop an
-existing web server, stop the viewer, or change DNS/GitHub settings. It refuses
-to take occupied ports. Old public releases and old Caddy configs are retained.
-Review the installer before running it with sudo.
+Systemd credentials deliver the authentication hash and TLS files to the
+service. The installer restarts only this managed gateway. It does not change
+DNS, firewall rules, GitHub settings, or the existing viewer process, and does
+not grant a general sudo exemption. Old releases and Caddy configs are retained.
+Any earlier apex-hosting release under `/srv/himanshusingh.ai/` is not deleted,
+but the new configuration does not serve it.
 
-The gateway restarts after failures and at boot. The existing viewer remains
-externally managed: after a reboot it must also be started on loopback port
-8095. If it is down, the public homepage and login still work, but viewer API
-requests fail closed with 502. Port 8095 must never be opened to the Internet.
-No SSH tunnel is needed between gateway and backend because both are on hbox.
+The gateway restarts at boot. The backend is externally managed and must also
+be started on loopback port 8095 after a reboot. If it is unavailable, viewer
+API requests return 502; the public homepage on GitHub is unaffected. Do not
+expose port 8095 to the network as a workaround.
 
-## DNS and first public verification
+## Verify
 
-Do not change DNS until the gateway is installed and running. Preserve a copy
-of the current records first. Leave MX, TXT, email, and unrelated subdomains
-unchanged. This machine's currently observed public IPv4 is `136.152.142.115`;
-confirm it is still assigned before changing DNS.
-
-1. Replace the four GitHub Pages apex `A` records (`@`, `185.199.108.153` through
-   `185.199.111.153`) with one `A` record: `@` -> `136.152.142.115`.
-2. Change `www` from `hgaurav2k.github.io` to `himanshusingh.ai` as a CNAME.
-3. Do not add an IPv6 record unless a stable address and inbound IPv6 routing
-   have been verified. No apex AAAA record was present during inspection.
-4. Ensure inbound TCP ports 80 and 443 are permitted by the host and campus
-   network. A public IP and unused ports do not prove inbound reachability.
-5. Caddy obtains and renews certificates automatically once DNS and connectivity
-   work. Check `sudo journalctl -u rlviz-web -n 80 --no-pager` for issuance errors.
-
-Verify from **outside this machine** without disabling certificate validation:
+From Berkeley VPN, without disabling certificate validation:
 
 ```bash
 curl -I https://himanshusingh.ai/
-curl -I https://himanshusingh.ai/rlviz/
-curl -I https://himanshusingh.ai/rlviz/api/runs
-curl -I https://himanshusingh.ai/rlviz/media
-curl --user rlviz https://himanshusingh.ai/rlviz/api/runs
+curl -I https://rlviz.himanshusingh.ai/rlviz/
+curl -I https://rlviz.himanshusingh.ai/rlviz/api/runs
+curl -I https://rlviz.himanshusingh.ai/rlviz/media
+curl --user rlviz https://rlviz.himanshusingh.ai/rlviz/api/runs
 ```
 
-Expect 200 for the public homepage, 401 for all unauthenticated viewer routes,
-and authenticated JSON for the final command (curl prompts for the password).
-Also test real video seeking, critic plots, `/trackr/`, `/hop/`, and the `www`
-redirect. The last two project pages are hosted in separate GitHub repositories;
-their current routes are preserved through a verified-TLS GitHub origin proxy.
+Expect a public homepage, 401 for every unauthenticated viewer route, and
+authenticated JSON for the final command (curl prompts for the viewer password).
+Open `https://himanshusingh.ai/rlviz/` in a browser to test the redirect, login,
+episode loading, video seeking, and critic plots. Verify the homepage and
+existing `/trackr/` and `/hop/` project pages without VPN as well; those remain
+on GitHub Pages, not this gateway.
 
-Do not report the site as deployed based only on `systemctl is-active`.
+The authentication boundary includes the private hostname's root, static files,
+APIs, errors, and videos. The proxy strips credentials before forwarding,
+disables caching, and preserves Host for the backend's Origin/Host check.
+Unprefixed `/api` and `/media` routes are not forwarded. A private source
+repository is not access control for its published Pages site.
 
-## GitHub privacy and project sites
+```bash
+sudo journalctl -u rlviz-web -n 50 --no-pager
+```
 
-Do not make the website repository private before public cutover is verified.
-GitHub Free unpublishes Pages when its source repository becomes private.
-Changing visibility may affect the inherited custom-domain routing for the
-separate `/trackr/` and `/hop/` project sites; verify them again immediately
-afterward. If that routing stops working, their owner must choose whether to
-serve static copies here or change their Pages custom-domain configuration.
-Those separate repositories are not modified by this installer.
-
-The authentication boundary covers `/rlviz`, `/rlviz/`, static viewer assets,
-all API routes, and videos, including byte-range requests. The gateway strips
-credentials before forwarding to either origin, disables viewer caching, and
-preserves Host so the backend's Origin/Host CSRF check continues to work.
-Unknown root `/api` and `/media` routes are not forwarded. A private repository
-alone is not access control for a published website.
+Do not treat an active systemd service or a successful local request as proof
+that VPN clients can connect. Do not claim the viewer is live until its DNS,
+trusted HTTPS, authentication, and client connectivity have been checked.
 
 ## Recovery
 
-To stop only this new gateway: `sudo systemctl disable --now rlviz-web`.
-The old local viewer is unaffected. Previous public releases remain under
-`/srv/himanshusingh.ai/releases/`; record the previous `current` symlink target
-before upgrading. Restore the saved DNS records only if GitHub Pages is still
-published. Avoid exposing the raw backend as a workaround for authentication
-or certificate problems.
+To stop only the new gateway: `sudo systemctl disable --now rlviz-web`.
+The local viewer and GitHub homepage are unaffected. Record the `current`
+symlink before upgrades; old assets and configuration backups remain available.
+Certificate keys and the existing password must remain private during recovery.
 
-References: [Caddy HTTPS](https://caddyserver.com/docs/automatic-https),
-[Caddy authentication](https://caddyserver.com/docs/caddyfile/directives/basic_auth),
-[GitHub visibility consequences](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
+References: [GitHub Pages plans and DNS](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site),
+[Let's Encrypt DNS-01](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge),
+[Certbot manual renewal](https://eff-certbot.readthedocs.io/en/stable/using.html#manual),
+[Caddy authentication](https://caddyserver.com/docs/caddyfile/directives/basic_auth).

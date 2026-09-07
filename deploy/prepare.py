@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
-"""Export an isolated public site and adapt the existing viewer to /rlviz.
+"""Export only the private viewer's assets, adapted to its /rlviz prefix.
 
 Does not change the RL worktree, launch inference, update DNS, or require root.
-Only explicitly allowlisted, Git-tracked public assets are exported.
+No public homepage files, repository metadata, or training data are exported.
 """
 
 from __future__ import annotations
@@ -12,56 +11,17 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tarfile
 import tempfile
+from pathlib import Path
 from urllib.request import urlopen
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_VIEWER = Path("/home/abc-dev/src/sia-abc-real-rl-runviz/training/runviz/static")
 CADDY_VERSION = "2.11.4"
 CADDY_SHA256 = "527fbf917c39189a1e3b31d34fa955601680b2d5c8055d2a87b8b9588dec7bb9"
-PUBLIC_DIRS = {"data", "fonts", "pictures", "projects", "static"}
-PUBLIC_FILES = {
-    "index.html",
-    "index2.html",
-    "abc-setup-guide.html",
-    "gallery.html",
-    "academicons.min.css",
-    "all.min.css",
-    "style.css",
-    "styles.css",
-    "thesis.pdf",
-}
-PUBLIC_SUFFIXES = {
-    ".html",
-    ".css",
-    ".js",
-    ".pdf",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".svg",
-    ".webp",
-    ".ico",
-    ".eot",
-    ".ttf",
-    ".woff",
-    ".woff2",
-}
-
-
-def allowed_public_path(path: Path) -> bool:
-    return (
-        not path.is_absolute()
-        and bool(path.parts)
-        and all(not part.startswith(".") for part in path.parts)
-        and (str(path) in PUBLIC_FILES or path.parts[0] in PUBLIC_DIRS)
-        and path.suffix.lower() in PUBLIC_SUFFIXES
-    )
 
 
 def replace_once(text: str, before: str, after: str) -> str:
@@ -124,39 +84,21 @@ def prepare(viewer: Path) -> tuple[Path, Path]:
     destination.mkdir(exist_ok=True)
     binary = ensure_caddy(destination / "tools")
     release = Path(tempfile.mkdtemp(prefix="release-", dir=destination))
-    public = release / "public"
-    public.mkdir()
-    paths = (
-        subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO)
-        .decode()
-        .split("\0")
-    )
-    for name in paths:
-        path = Path(name)
-        if not name or not allowed_public_path(path):
-            continue
-        source = REPO / path
-        if (
-            source.is_symlink()
-            or not source.is_file()
-            or not source.resolve().is_relative_to(REPO)
-        ):
-            raise ValueError(f"Refusing nonregular or escaping public asset: {name}")
-        output = public / path
-        output.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, output)
-        output.chmod(0o644)
-    if not (public / "index.html").is_file():
-        raise ValueError("The public homepage is missing")
+    site = release / "site"
+    site.mkdir()
+    for name in ("index.html", "app.js", "style.css"):
+        source = viewer / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"Refusing nonregular viewer asset: {source}")
     index, app = adapt_viewer(
         (viewer / "index.html").read_text(), (viewer / "app.js").read_text()
     )
-    frontend = public / "rlviz"
+    frontend = site / "rlviz"
     frontend.mkdir()
     (frontend / "index.html").write_text(index)
     (frontend / "app.js").write_text(app)
     shutil.copyfile(viewer / "style.css", frontend / "style.css")
-    for path in public.rglob("*"):
+    for path in site.rglob("*"):
         path.chmod(0o755 if path.is_dir() else 0o644)
     manifest = {
         "website_commit": subprocess.check_output(
@@ -169,6 +111,7 @@ def prepare(viewer: Path) -> tuple[Path, Path]:
         },
         "caddy_version": CADDY_VERSION,
         "caddy_archive_sha256": CADDY_SHA256,
+        "hostname": "rlviz.himanshusingh.ai",
     }
     (release / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     pending = destination / "prepared.next"
@@ -176,15 +119,15 @@ def prepare(viewer: Path) -> tuple[Path, Path]:
         pending.unlink()
     pending.symlink_to(release.name, target_is_directory=True)
     pending.replace(destination / "prepared")
-    return public, binary
+    return site, binary
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--viewer-static", type=Path, default=DEFAULT_VIEWER)
     args = parser.parse_args()
-    public, binary = prepare(args.viewer_static.resolve())
-    print(f"Prepared public site: {public}")
+    site, binary = prepare(args.viewer_static.resolve())
+    print(f"Prepared private viewer: {site}")
     print(f"Verified Caddy: {binary}")
     print("No public listener, DNS, GitHub visibility, or running viewer was changed.")
 

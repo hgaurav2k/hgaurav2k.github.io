@@ -1,0 +1,4 @@
+(rlviz_tls) {
+	# Issued with DNS-01: no public connection to the private host is needed.
+	tls {$CREDENTIALS_DIRECTORY}/fullchain.pem {$CREDENTIALS_DIRECTORY}/privkey.pem
+}
