@@ -237,7 +237,7 @@
       <thead><tr><th>Item</th><th>Qty</th><th>Link</th></tr></thead>
       <tbody>
         <tr><td>JSER USB camera cables, one per D405</td><td class="q">3</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0GWR9LR52?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1">Amazon</a></td></tr>
-        <tr><td>USB-CAN adapter, one per arm</td><td class="q">2</td><td class="l"><mark class="todo">ADD LINK / confirm whether it ships with the arm</mark></td></tr>
+        <tr><td>USB cable, one per arm (the arm has a built-in USB-CAN interface)</td><td class="q">2</td><td class="l"></td></tr>
         <tr><td>Zip ties</td><td class="q">1</td><td class="l"><a class="ext" href="https://www.amazon.com/dp/B0D5B1VYXW?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_1">Amazon</a></td></tr>
       </tbody>
     </table>
@@ -373,11 +373,11 @@
 
     <h3 id="wiring-arms"><a class="anchor" href="#wiring-arms">#</a>Robot arms</h3>
     <ol>
-      <li>Connect the CAN cable from each arm to its USB-CAN adapter and plug the adapter into a USB2 port.</li>
+      <li>Connect each arm to the computer with a USB cable (a USB2 port is fine). No separate USB-CAN adapter is needed; the arm shows up as a CAN interface.</li>
       <li>Power each arm from its 24 V supply into the connector on the arm base.</li>
-      <li>Check that both adapters show up:
+      <li>Check that both arms show up:
         <pre><code>ip link show type can</code></pre></li>
-      <li>Add your station to <code>PROFILES</code> in <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/deploy/robot/config.py"><code>deploy/robot/config.py</code></a> with the two adapter names or serials.</li>
+      <li>Add your station to <code>PROFILES</code> in <a class="ext" href="https://github.com/abc-dataset/abc-cleanup/blob/main/deploy/robot/config.py"><code>deploy/robot/config.py</code></a> with the two CAN interface names or serials.</li>
       <li>Run:
         <pre><code>export ROBOT_PROFILE=&lt;your_profile&gt;
 sudo -E bash deploy/scripts/setup_can_names.sh</code></pre></li>
