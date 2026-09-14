@@ -15,17 +15,18 @@ PLATE_W, PLATE_H, PLATE_T = 30.0, 60.0, 6.0   # back plate
 KEY_W, KEY_D = 7.6, 2.0                       # rib that keys into the 8 mm T-slot
 BOLT_Z, BOLT_D = 20.0, 6.5                    # M6 clearance, height above plate bottom
 ARM_W, ARM_T = 30.0, 8.0
-TILT = np.radians(30.0)                       # camera plate tilt from horizontal (front edge low)
+TILT = np.radians(30.0)                       # camera plate tilt from horizontal (front edge HIGH)
 CAM_PLATE_L, CAM_PLATE_W, CAM_PLATE_T = 50.0, 60.0, 5.0
 HOLE_M3, HOLE_PITCH = 3.4, 20.0
 CAM_D = 23.0
 CAM_FWD_TARGET = 86.0                         # camera centre forward of post axis (from sim)
 
-t = np.array([0, np.cos(TILT), -np.sin(TILT)])   # along the camera plate, rear->front
-n = np.array([0, np.sin(TILT), -np.cos(TILT)])   # outward normal on the camera side (down-forward)
+t = np.array([0, np.cos(TILT), np.sin(TILT)])    # along the camera plate, rear->front (rising)
+n = np.array([0, np.sin(TILT), -np.cos(TILT)])   # underside normal = camera look direction (60 deg below horizontal, forward)
+assert abs(t@n) < 1e-9
 
 # choose the plate rear-edge point so the camera centre lands at y = CAM_FWD_TARGET
-rear_z = 92.0
+rear_z = 95.0
 # camera centre = rear + (L/2) t + (T/2 + D/2) n   -> solve for rear_y
 cam_offset = (CAM_PLATE_L/2)*t + (CAM_PLATE_T/2 + CAM_D/2)*n
 rear_y = CAM_FWD_TARGET - cam_offset[1]
@@ -68,7 +69,7 @@ mount = trimesh.boolean.difference([body, trimesh.boolean.union(cuts, engine='ma
 cam = box([42, 42, CAM_D]); cam.apply_transform(frame(cam_c, t, n))
 post = box([30, 30, 200]); post.apply_translation([0,0,-40])
 print('watertight:', mount.is_watertight, ' volume cm3:', round(mount.volume/1000,1))
-print('camera centre (x,y,z):', cam_c.round(1), ' bolt at z =', BOLT_Z)
+print('camera centre (x,y,z):', cam_c.round(1), ' bolt at z =', BOLT_Z, ' look dir:', n.round(3))
 mount.export('/home/claude/work/cad/top_camera_mount.stl')
 scene = trimesh.Scene([mount, cam, post]); 
 import json; json.dump({'cam_c':cam_c.tolist()}, open('/home/claude/work/cad/meta.json','w'))
