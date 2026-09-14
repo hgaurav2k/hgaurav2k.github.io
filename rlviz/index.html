@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>RL viewer · Berkeley VPN required</title>
+  <script>
+    const destination = new URL("https://rlviz.himanshusingh.ai/rlviz/");
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  </script>
+</head>
+<body>
+  <p>Connect to Berkeley VPN, then <a href="https://rlviz.himanshusingh.ai/rlviz/">open the private RL viewer</a>.</p>
+  <p>The viewer requires its own username and password. This public page contains no experiment data.</p>
+</body>
+</html>

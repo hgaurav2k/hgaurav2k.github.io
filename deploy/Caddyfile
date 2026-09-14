@@ -1,0 +1,52 @@
+{
+	admin off
+	persist_config off
+}
+
+# Secrets and certificates are loaded from root-owned systemd credentials.
+import {$RLVIZ_AUTH_FILE}
+import {$RLVIZ_TLS_FILE}
+
+{$SITE_ADDRESS:rlviz.himanshusingh.ai} {
+	import rlviz_tls
+
+	# Every route on this hostname is private, including its root and errors.
+	route {
+		header {
+			X-Content-Type-Options nosniff
+			Cache-Control "private, no-store"
+			X-Robots-Tag "noindex, nofollow, noarchive"
+			Referrer-Policy no-referrer
+			X-Frame-Options DENY
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		}
+		import rlviz_auth
+
+		@entry path / /rlviz
+		redir @entry /rlviz/ 308
+
+		@backend path /rlviz/api/* /rlviz/media
+		handle @backend {
+			uri strip_prefix /rlviz
+			request_body {
+				max_size 8KB
+			}
+			reverse_proxy 127.0.0.1:8095 {
+				# Preserve Host for the backend's Origin/Host CSRF check.
+				header_up -Authorization
+				header_up -Cookie
+				header_down -Server
+				header_down Cache-Control "private, no-store"
+				transport http {
+					response_header_timeout 90s
+				}
+			}
+		}
+		handle {
+			root * {$SITE_ROOT:/srv/rlviz.himanshusingh.ai/current}
+			@hidden path_regexp hidden (^|/)\.
+			respond @hidden 404
+			file_server
+		}
+	}
+}
