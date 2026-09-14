@@ -1,0 +1,4 @@
+# GitHub Pages publishes only public website content, not deployment tooling.
+exclude:
+  - deploy
+  - .deploy
