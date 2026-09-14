@@ -25,12 +25,11 @@ t = np.array([0, np.cos(TILT), np.sin(TILT)])    # along the camera plate, rear-
 n = np.array([0, np.sin(TILT), -np.cos(TILT)])   # underside normal = camera look direction (60 deg below horizontal, forward)
 assert abs(t@n) < 1e-9
 
-# choose the plate rear-edge point so the camera centre lands at y = CAM_FWD_TARGET
-rear_z = 95.0
-# camera centre = rear + (L/2) t + (T/2 + D/2) n   -> solve for rear_y
-cam_offset = (CAM_PLATE_L/2)*t + (CAM_PLATE_T/2 + CAM_D/2)*n
+# horizontal arm out of the top of the back plate; the camera plate starts at its end
+arm_z = PLATE_H - ARM_T/2
+cam_offset = (CAM_PLATE_L/2)*t + (CAM_PLATE_T/2 + CAM_D/2)*n   # rear edge -> camera centre
 rear_y = CAM_FWD_TARGET - cam_offset[1]
-rear = np.array([0, rear_y, rear_z])
+rear = np.array([0, rear_y, arm_z])
 plate_c = rear + (CAM_PLATE_L/2)*t
 cam_c = rear + cam_offset
 
@@ -43,17 +42,11 @@ parts = []
 # back plate on the post face
 bp = box([PLATE_W, PLATE_T, PLATE_H]); bp.apply_translation([0, POST_FACE_Y+PLATE_T/2, PLATE_H/2]); parts.append(bp)
 key = box([KEY_W, KEY_D+0.01, PLATE_H]); key.apply_translation([0, POST_FACE_Y-KEY_D/2+0.005, PLATE_H/2]); parts.append(key)
-# arm: bar from the top of the back plate to the rear edge of the camera plate
-a0 = np.array([0, POST_FACE_Y+PLATE_T/2, PLATE_H-ARM_T/2])
-a1 = rear + (ARM_T/2)*(-n)*0 + np.array([0, 0, 0])
-d = a1-a0; L = np.linalg.norm(d); d/=L
-arm = box([ARM_W, ARM_T, L+ARM_T])
-# align local z to d
-z = d; y = np.cross(z, [1,0,0]); y/=np.linalg.norm(y); x = np.cross(y,z)
-M = np.eye(4); M[:3,0]=x; M[:3,1]=y; M[:3,2]=z; M[:3,3]=(a0+a1)/2
-arm.apply_transform(M); parts.append(arm)
+# horizontal arm
+arm_len = rear_y - POST_FACE_Y + ARM_T/2
+arm = box([ARM_W, arm_len, ARM_T]); arm.apply_translation([0, POST_FACE_Y + arm_len/2, arm_z]); parts.append(arm)
 # camera plate
-cp = box([CAM_PLATE_W, CAM_PLATE_L, CAM_PLATE_T]); cp.apply_transform(frame(plate_c, t, n)); parts.append(cp)
+cp = box([CAM_PLATE_W, CAM_PLATE_L+6, CAM_PLATE_T]); cp.apply_transform(frame(plate_c - 3*t, t, n)); parts.append(cp)
 
 body = trimesh.boolean.union(parts, engine='manifold')
 
