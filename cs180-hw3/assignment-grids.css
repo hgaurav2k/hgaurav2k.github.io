@@ -3,13 +3,20 @@
 .example-panel .panel-title { margin: 0 0 18px; text-align: center; font-size: 19px; }
 .image-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .image-grid.grid-six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.image-grid.grid-eight { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .image-tile { min-width: 0; margin: 0; text-align: center; }
 .tile-media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: #fff; }
 .tile-media img { display: block; width: 100%; height: 100%; max-width: 100%; object-fit: contain; margin: 0; }
+.tile-media.sheet-cell {
+  /* Crop bounds are measured in the source image's pixels, excluding plot labels and margins. */
+  aspect-ratio: var(--crop-width) / var(--crop-height);
+}
 .tile-media.sheet-cell img {
   position: absolute;
-  width: calc(var(--sheet-columns) * 100%); max-width: none; height: auto; aspect-ratio: auto;
-  left: calc(var(--sheet-x) * -100%); top: calc(var(--sheet-y) * -100%);
+  width: calc(var(--sheet-width) / var(--crop-width) * 100%);
+  max-width: none; height: auto; aspect-ratio: auto;
+  left: calc(var(--crop-x) / var(--crop-width) * -100%);
+  top: calc(var(--crop-y) / var(--crop-height) * -100%);
 }
 .tile-media .upside-down { transform: rotate(180deg); }
 .tile-media.distant-view img { transform: scale(.25); }
@@ -31,7 +38,7 @@
 .demo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin-inline: auto; gap: 24px; }
 .tile-media:focus-visible { outline: 3px solid #c99a35; outline-offset: 4px; }
 @media (max-width: 650px) {
-  .image-grid, .image-grid.grid-six, .image-container, .demo-grid {
+  .image-grid, .image-grid.grid-six, .image-grid.grid-eight, .image-container, .demo-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px;
   }
   .image-tile figcaption { font-size: 13px; padding-inline: 0; }
