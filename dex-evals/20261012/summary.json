@@ -1,0 +1,207 @@
+{
+  "objects": 26,
+  "episodes_per_object_per_method": 10,
+  "episodes_total": 520,
+  "one_successes": 150.0,
+  "eight_successes": 149.0,
+  "objects_results": [
+    {
+      "object": "grouped_20_tongs1_pregrasp",
+      "one_successes": 9.0,
+      "eight_successes": 9.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_phone1_pregrasp",
+      "one_successes": 2.0,
+      "eight_successes": 4.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_short_mug1_pregrasp",
+      "one_successes": 8.0,
+      "eight_successes": 8.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_pan1_pregrasp",
+      "one_successes": 6.0,
+      "eight_successes": 7.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_mug3_pregrasp",
+      "one_successes": 4.0,
+      "eight_successes": 6.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_bowl2_pregrasp",
+      "one_successes": 5.0,
+      "eight_successes": 2.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_deck_of_cards1_pregrasp",
+      "one_successes": 7.0,
+      "eight_successes": 8.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_pan3_pregrasp",
+      "one_successes": 6.0,
+      "eight_successes": 8.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_pan2_pregrasp",
+      "one_successes": 5.0,
+      "eight_successes": 5.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_bowl1_pregrasp",
+      "one_successes": 7.0,
+      "eight_successes": 6.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_deck_of_cards3_pregrasp",
+      "one_successes": 5.0,
+      "eight_successes": 5.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_deck_of_cards2_pregrasp",
+      "one_successes": 7.0,
+      "eight_successes": 7.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_hanger1_pregrasp",
+      "one_successes": 1.0,
+      "eight_successes": 1.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_marker1_pregrasp",
+      "one_successes": 2.0,
+      "eight_successes": 0.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_badge_clip1_pregrasp",
+      "one_successes": 0.0,
+      "eight_successes": 0.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_mug1_pregrasp",
+      "one_successes": 7.0,
+      "eight_successes": 7.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "grouped_20_airpods1_pregrasp",
+      "one_successes": 3.0,
+      "eight_successes": 4.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "apple_pregrasp",
+      "one_successes": 5.0,
+      "eight_successes": 4.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "book_pregrasp",
+      "one_successes": 0.0,
+      "eight_successes": 0.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "cube_pregrasp",
+      "one_successes": 10.0,
+      "eight_successes": 10.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "drill_pregrasp",
+      "one_successes": 8.0,
+      "eight_successes": 7.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "hammer_v2_pregrasp",
+      "one_successes": 10.0,
+      "eight_successes": 10.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "inverted_jar_pregrasp",
+      "one_successes": 9.0,
+      "eight_successes": 8.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "iron_d1_pregrasp",
+      "one_successes": 9.0,
+      "eight_successes": 10.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "toothbrush_d2_pregrasp",
+      "one_successes": 10.0,
+      "eight_successes": 10.0,
+      "episodes_per_method": 10
+    },
+    {
+      "object": "wine_glass_d0_pregrasp",
+      "one_successes": 5.0,
+      "eight_successes": 3.0,
+      "episodes_per_method": 10
+    }
+  ],
+  "paired_starts_verified": true,
+  "video_frame_counts_verified": true,
+  "one_success_rate": 0.5769230769230769,
+  "eight_success_rate": 0.573076923076923,
+  "expected_native_success_range": [
+    0.7,
+    0.8
+  ],
+  "native_in_expected_range": false,
+  "upstream_without_video_control": {
+    "object": "grouped_20_marker1_pregrasp",
+    "seed": 20261025,
+    "initial_states_identical": true,
+    "all_modules_in_eval_mode": true,
+    "normalization_and_flow_scales_unchanged": true,
+    "without_video_successes": [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "recorded_successes": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    "outcomes_identical": false,
+    "max_peak_lift_difference_m": 0.16958874464035034
+  }
+}
